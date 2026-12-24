@@ -1,0 +1,46 @@
+const { test, expect } = require('@playwright/test');
+const { spawn } = require('node:child_process');
+const path = require('node:path');
+let server;
+test.beforeAll(async () => {
+  server = spawn(process.execPath, ['-e', "require('http').createServer((q,s)=>{require('fs').createReadStream('index.html').pipe(s)}).listen(4173)"], { cwd: process.cwd(), stdio: 'ignore' });
+  await new Promise(r => setTimeout(r, 700));
+});
+test.afterAll(() => { if (server) server.kill(); });
+test.beforeEach(async ({ page }) => { await page.goto('http://127.0.0.1:4173'); });
+test('menu, guia e configurações funcionam', async ({ page }) => {
+  await expect(page.getByRole('heading', { name: 'DOODLE-LIKE' })).toBeVisible();
+  await page.getByRole('button', { name: 'Como jogar' }).click();
+  await expect(page.getByText('Como jogar')).toBeVisible();
+  await page.getByRole('button', { name: 'VOLTAR' }).click();
+  await page.getByRole('button', { name: /Configurações/ }).click();
+  await expect(page.getByText('Efeitos sonoros')).toBeVisible();
+  await page.getByRole('button', { name: 'SALVAR E VOLTAR' }).click();
+});
+test('começa, pausa e retoma a partida', async ({ page }) => {
+  await page.getByRole('button', { name: /COMEÇAR A AVENTURA/ }).click();
+  await expect(page.locator('#overlay')).toHaveClass(/hidden/);
+  await page.locator('#pauseBtn').click();
+  await expect(page.getByText('Pausado')).toBeVisible();
+  await page.getByRole('button', { name: /CONTINUAR/ }).click();
+  await expect(page.locator('#overlay')).toHaveClass(/hidden/);
+});
+test('interface se adapta ao celular e controle touch existe', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+  await page.getByRole('button', { name: /COMEÇAR A AVENTURA/ }).click();
+  await expect(page.locator('#stickBase')).toBeVisible();
+  await expect(page.locator('#gameCanvas')).toBeVisible();
+  const size = await page.locator('#paper').evaluate(el => ({w:el.clientWidth,h:el.clientHeight}));
+  expect(size.w).toBeGreaterThan(300);
+  expect(size.h).toBeGreaterThan(600);
+});
+test('canvas desenha o campo e HUD inicia com 100 de vida', async ({ page }) => {
+  await page.getByRole('button', { name: /COMEÇAR A AVENTURA/ }).click();
+  await expect(page.locator('#hpText')).toHaveText('100');
+  const dimensions = await page.locator('#gameCanvas').evaluate(el => ({w:el.width,h:el.height}));
+  expect(dimensions.w).toBeGreaterThan(0);
+  expect(dimensions.h).toBeGreaterThan(0);
+  const state = await page.evaluate(() => window.__DOODLE_TEST__.getState());
+  expect(state).toBe('playing');
+});
