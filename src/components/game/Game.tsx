@@ -6,7 +6,7 @@ import { cards, damageValue, shieldValue, weaponName } from '@/lib/game/rules';
 import { DoodleArt } from './DoodleArt';
 import { createGameAudio } from '@/lib/game/audio';
 import { DEFAULT_META, parseMeta, settleRun, PERMANENT_UNLOCKS, type MetaProgress } from '@/lib/game/meta';
-function readSetting(key:string,fallback:string){try{return localStorage.getItem(key)??fallback;}catch{return fallback;}}
+function readSetting(key:string,fallback:string|null){try{return localStorage.getItem(key)??fallback;}catch{return fallback;}}
 function saveSetting(key:string,value:string){try{localStorage.setItem(key,value);}catch{/* private browsers may disable storage */}}
 export function Game(){
  const [screen,setScreen]=useState<'home'|'intro'|'game'>('home');const [meta,setMeta]=useState<MetaProgress>(DEFAULT_META);const settledRun=useRef(false);const [sound,setSound]=useState(true);const [best,setBest]=useState(0);const [seen,setSeen]=useState(false);const [help,setHelp]=useState(false);const [introStep,setIntroStep]=useState(0);
