@@ -1,6 +1,6 @@
-export type CardId = 'heal' | 'damage' | 'shield' | 'weapon' | 'saws' | 'traps';
+export type CardId = 'heal' | 'damage' | 'shield' | 'weapon' | 'saws' | 'traps' | 'heart' | 'fortune';
 export type Levels = Record<CardId, number>;
-export const freshLevels = (): Levels => ({heal:0, damage:0, shield:0, weapon:0, saws:0, traps:0});
+export const freshLevels = (): Levels => ({heal:0, damage:0, shield:0, weapon:0, saws:0, traps:0, heart:0, fortune:0});
 export const cumulative = (level:number) => [0,5,15,30][Math.min(3,level)] ?? 0;
 export const weaponName = (level:number) => ['Espada','Machado','Serra elétrica'][Math.min(2,level)] ?? 'Espada';
 export const damageValue = (levels:Levels) => 10 + levels.weapon * 20 + cumulative(levels.damage);
@@ -17,6 +17,8 @@ export const cards:Record<CardId,{name:string;icon:string;rarity:string;max:numb
  weapon:{name:'Nova ferramenta',icon:'⚔',rarity:'Rara',max:2,description:(n)=>`${weaponName(n)}: +20 de dano base. Uma nova maneira de deixar sua marca.`},
  saws:{name:'Serras giratórias',icon:'⚙',rarity:'Épica',max:3,description:(n)=>`${n*5} de dano por segundo. ${n===3?'Permanentes! Área total +25%.':`Duram 2s, a cada 3s.${n===2?' Área +5%.':''}`}`},
  traps:{name:'Armadilha de urso',icon:'⌁',rarity:'Rara',max:3,description:(n)=>`${trapStats(n).damage} de dano. ${n>=2?'Atordoa por 0,5s. ':''}${n===3?'Sangra: 5/s por 3s.':'Colocada automaticamente perto de você.'}`},
+ heart:{name:'Coração extra',icon:'♥',rarity:'Rara',max:3,description:(n)=>`+${n*15} de vida máxima. Mais espaço para continuar a aventura.`},
+ fortune:{name:'Fortuna',icon:'✦',rarity:'Épica',max:3,description:(n)=>`+${n*15}% de cristais e chance melhor de encontrar baús.`},
 };
 export function offerCards(levels:Levels,hp:number,max:number,rng= Math.random):CardId[] {
  const pool = (Object.keys(cards) as CardId[]).filter(id=>levels[id]<cards[id].max && (id!=='heal'||hp<max));

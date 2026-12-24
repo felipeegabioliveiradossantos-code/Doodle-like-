@@ -4,9 +4,10 @@ const ink='#30302d';
 function line(c:CanvasRenderingContext2D,points:number[][],color=ink,width=2){c.strokeStyle=color;c.lineWidth=width;c.beginPath();points.forEach((p,i)=>{if(i===0)c.moveTo(p[0]??0,p[1]??0);else c.lineTo(p[0]??0,p[1]??0);});c.stroke();}
 function circle(c:CanvasRenderingContext2D,x:number,y:number,r:number,fill:string,stroke=ink){c.fillStyle=fill;c.strokeStyle=stroke;c.lineWidth=2;c.beginPath();c.ellipse(x,y,r,r*.96,.08,0,Math.PI*2);c.fill();c.stroke();}
 function eyes(c:CanvasRenderingContext2D,x:number,y:number,size=1){c.fillStyle=ink;c.beginPath();c.ellipse(x-5*size,y,1.8*size,3*size,0,0,7);c.ellipse(x+5*size,y,1.8*size,3*size,0,0,7);c.fill();}
-export function drawStickman(c:CanvasRenderingContext2D,x:number,y:number,t:number,weapon=0,face=0,slash=0,hurt=false){
+export function drawStickman(c:CanvasRenderingContext2D,x:number,y:number,t:number,weapon=0,face=0,slash=0,hurt=false,skin='pencil-hero'){
+ const palette:Record<string,{body:string;accent:string}>={'pencil-hero':{body:'#faf8eb',accent:'#8b795f'},'blue-ink':{body:'#d9eaf2',accent:'#4c8fb8'},'golden-doodle':{body:'#fff0bf',accent:'#c4912f'},'night-sketch':{body:'#dcd6ed',accent:'#7869a8'}};const colors=palette[skin]??palette['pencil-hero'];
  c.save();c.translate(x,y);c.lineCap='round';c.lineJoin='round';c.globalAlpha=hurt?.55:1;
- const step=Math.sin(t)*6;circle(c,0,-20,10,'#faf8eb');line(c,[[0,-10],[-1,10]],ink,3);line(c,[[-1,9],[-10+step,25]],ink,3);line(c,[[-1,9],[10-step,25]],ink,3);line(c,[[0,-4],[-12,7],[-18,2]],ink,3);line(c,[[0,-5],[12,5],[20,0]],ink,3);
+ const step=Math.sin(t)*6;circle(c,0,-20,10,colors.body);line(c,[[-8,-8],[8,-8]],colors.accent,3);line(c,[[0,-10],[-1,10]],ink,3);line(c,[[-1,9],[-10+step,25]],ink,3);line(c,[[-1,9],[10-step,25]],ink,3);line(c,[[0,-4],[-12,7],[-18,2]],ink,3);line(c,[[0,-5],[12,5],[20,0]],ink,3);
  c.save();c.translate(17,1);c.rotate(face + (slash>0?-.6: -.8));
  if(weapon===0){line(c,[[0,0],[35,0],[30,-5],[5,-5],[0,0]],'#525861',2);line(c,[[4,-10],[4,5]],ink,3);line(c,[[-5,-2],[4,-2]],'#a5794b',4);}
  else if(weapon===1){line(c,[[-5,0],[32,0]],'#9c744b',5);c.fillStyle='#b9bcc1';c.beginPath();c.moveTo(20,-4);c.lineTo(18,-19);c.quadraticCurveTo(42,-20,39,7);c.lineTo(24,4);c.closePath();c.fill();c.stroke();}
@@ -25,10 +26,14 @@ export function drawEnemy(c:CanvasRenderingContext2D,e:Enemy,t:number){
   c.globalAlpha=.78;c.fillStyle='#8dbbc0';c.strokeStyle='#477e88';c.lineWidth=2.5;c.beginPath();c.moveTo(-e.r,e.r*.7);c.quadraticCurveTo(-e.r*1.5,-e.r*.6,0,-e.r);c.quadraticCurveTo(e.r*1.4,-e.r*.8,e.r,e.r*.7);c.lineTo(e.r*.45,e.r*.3);c.lineTo(0,e.r*.8);c.lineTo(-e.r*.5,e.r*.3);c.closePath();c.fill();c.stroke();eyes(c,0,-2,.8);c.globalAlpha=1;
  }else if(e.kind==='plant'){
   line(c,[[0,17],[0,-5]],'#577044',5);c.fillStyle='#a9bd83';c.strokeStyle='#577044';c.beginPath();c.ellipse(-10,10,12,6,.5,0,7);c.ellipse(10,3,12,6,-.5,0,7);c.fill();c.stroke();circle(c,0,-15,15,'#ddd5ad','#76688e');circle(c,0,-15,6,'#9d81b0','#76688e');for(let i=0;i<5;i++){const a=i*1.25;line(c,[[Math.cos(a)*16,-15+Math.sin(a)*16],[Math.cos(a)*21,-15+Math.sin(a)*21]],'#76688e');}
+ }else if(e.kind==='healer'){
+  c.strokeStyle='#6da47b';c.lineWidth=3;c.beginPath();c.arc(0,0,e.r+7,0,Math.PI*2);c.stroke();circle(c,0,0,e.r,'#a7c99b','#5c8a62');eyes(c,0,-2,.9);line(c,[[-5,7],[5,7]],'#5c8a62',2);
+ }else if(e.kind==='mimic'){
+  c.fillStyle='#a77a53';c.strokeStyle='#5d4737';c.lineWidth=2.5;c.beginPath();c.roundRect(-e.r,-e.r*.3,e.r*2,e.r*1.25,5);c.fill();c.stroke();c.fillStyle='#d9b36d';c.fillRect(-e.r+3,-e.r*.3+5,e.r*2-6,4);eyes(c,0,1,.8);line(c,[[-8,9],[-4,14],[0,9],[4,14],[8,9]],'#fff1c9',2);
  }else{
   const fast=e.kind==='fast',r=e.r;c.fillStyle=fast?'#e4b2a0':'#bab2d2';c.strokeStyle=fast?'#9b6057':'#776487';c.lineWidth=2.2;c.beginPath();for(let i=0;i<=16;i++){const a=i/16*Math.PI*2,rr=r*(i%2===0?1.1:.85);if(i===0)c.moveTo(Math.cos(a)*rr,Math.sin(a)*rr);else c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);}c.fill();c.stroke();eyes(c,0,-2,fast?.7:1);line(c,[[-5,6],[0,3],[5,6]],ink,1.5);line(c,[[-7,r-2],[-10+Math.sin(t*8)*3,r+9]],ink);line(c,[[7,r-2],[11-Math.sin(t*8)*3,r+9]],ink);if(fast){line(c,[[-r-10,-1],[-r-3,-1]],'#ad7a67',1.5);line(c,[[-r-13,5],[-r-4,5]],'#ad7a67',1.5);}
  }
- if(e.bleed>0){circle(c,e.r+4,0,3,'#c24c4c','#c24c4c');}c.restore();
+ if(e.evolved||(e.special>0&&(e.kind==='centipede'||e.kind==='slime'))){c.strokeStyle=e.evolved?'#d48d58':'#e4b65b';c.lineWidth=2;c.setLineDash([4,4]);c.beginPath();c.arc(0,0,e.r+7,0,Math.PI*2);c.stroke();c.setLineDash([]);}if(e.bleed>0){circle(c,e.r+4,0,3,'#c24c4c','#c24c4c');}c.restore();
  if(e.hp<e.max&&e.kind!=='centipede'&&e.kind!=='slime'){c.fillStyle='#d9d6c8';c.fillRect(e.x-15,e.y-e.r-12,30,3);c.fillStyle='#a46a82';c.fillRect(e.x-15,e.y-e.r-12,30*Math.max(0,e.hp/e.max),3);}
 }
 export function drawGame(c:CanvasRenderingContext2D,g:GameEngine){
@@ -44,6 +49,6 @@ export function drawGame(c:CanvasRenderingContext2D,g:GameEngine){
  for(const p of g.projectiles){const color=p.kind==='ink'?'#8a75b6':'#a4be6a',edge=p.kind==='ink'?'#5d4c8b':'#607e35';circle(c,p.x,p.y,p.kind==='ink'?7:6,color,edge);line(c,[[p.x-p.vx*.07,p.y-p.vy*.07],[p.x,p.y]],p.kind==='ink'?'#c3a9e0':'#b5c98b',3);}
  const ordered=[...g.enemies].sort((a,b)=>a.y-b.y);for(const e of ordered)drawEnemy(c,e,g.time);
  const saw=sawStats(g.levels.saws);if(g.levels.saws>0&&(saw.permanent||g.time%3<2)){c.save();c.translate(g.x,g.y);c.strokeStyle='#a2a7ac';c.globalAlpha=.25;c.setLineDash([4,6]);c.beginPath();c.arc(0,0,saw.radius,0,7);c.stroke();c.setLineDash([]);c.globalAlpha=1;for(let i=0;i<3;i++){const a=g.time*3+i*2.094,x=Math.cos(a)*saw.radius,y=Math.sin(a)*saw.radius;c.save();c.translate(x,y);c.rotate(g.time*9);c.fillStyle='#b7bec0';c.strokeStyle='#586669';c.beginPath();for(let n=0;n<24;n++){const angle=n/24*Math.PI*2,r=n%2?9:15;if(n===0)c.moveTo(Math.cos(angle)*r,Math.sin(angle)*r);else c.lineTo(Math.cos(angle)*r,Math.sin(angle)*r);}c.closePath();c.fill();c.stroke();circle(c,0,0,3,'#faf8ed');c.restore();}c.restore();}
- drawStickman(c,g.x,g.y,g.walk,g.levels.weapon,g.facing,g.slash,g.invincible>0&&Math.sin(g.time*30)>0);
+ drawStickman(c,g.x,g.y,g.walk,g.levels.weapon,g.facing,g.slash,g.invincible>0&&Math.sin(g.time*30)>0,g.skin);
  for(const p of g.particles){c.globalAlpha=Math.max(0,p.life*2);c.fillStyle=p.color;if(p.text){c.font='bold 17px "Patrick Hand", cursive';c.fillText(p.text,p.x,p.y-20);}else{c.beginPath();c.arc(p.x,p.y,2,0,7);c.fill();}}c.globalAlpha=1;
 }

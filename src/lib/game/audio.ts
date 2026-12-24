@@ -102,6 +102,8 @@ export function createGameAudio(): AudioEngine {
       sword: [310, 0.12, 'triangle', 0.045],
       level: [740, 0.28, 'square', 0.06],
       ui: [520, 0.08, 'sine', 0.035],
+      spark: [920, 0.15, 'sine', 0.05],
+      fire: [180, 0.2, 'sawtooth', 0.045],
     };
     const [frequency, duration, wave, volume] = sounds[name] ?? sounds.ui;
     tone(frequency, duration, wave, volume, sfxGain, now);
