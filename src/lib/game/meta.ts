@@ -64,5 +64,6 @@ export function settleRun(meta: MetaProgress, run: { kills: number; wave: number
     bestWave,
     unlocked: [...meta.unlocked, ...newlyUnlocked],
     completedRuns: meta.completedRuns + 1,
+    purchases: [...meta.purchases],
   };
 }
