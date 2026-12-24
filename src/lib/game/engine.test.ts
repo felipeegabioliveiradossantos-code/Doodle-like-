@@ -54,6 +54,32 @@ describe("game engine", () => {
     expect(game.snapshot().bossName).toBe("CENTOPEIA GIGANTE");
   });
 
+  it("rotates page objectives between collecting, defeating and surviving", () => {
+    const game = new GameEngine();
+    expect(game.snapshot().objectiveType).toBe("collect");
+    game.wave = 2;
+    game.beginWave();
+    expect(game.snapshot().objectiveType).toBe("defeat");
+    game.wave = 3;
+    game.beginWave();
+    expect(game.snapshot().objectiveType).toBe("survive");
+  });
+
+  it("rewards the player once when a page objective is completed", () => {
+    const game = new GameEngine();
+    game.hp = 50;
+    game.objectiveType = "defeat";
+    game.objectiveTarget = 1;
+    game.spawn("common", 100, 100);
+    const enemy = game.enemies[0];
+    if (enemy) enemy.hp = 0;
+    game.update(0.01);
+    expect(game.objectiveDone).toBe(true);
+    expect(game.objectiveProgress).toBe(1);
+    expect(game.hp).toBe(62);
+    expect(game.xp).toBe(8);
+  });
+
   it("only accepts a card that was actually offered", () => {
     const game = new GameEngine();
     game.mode = "cards";
