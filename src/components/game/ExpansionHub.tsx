@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import './ExpansionHub.css';
 import { Award, BookOpen, Boxes, Crown, Flame, Gift, Map, Medal, PawPrint, Sparkles, Swords, Target, WandSparkles, X } from 'lucide-react';
 import { GameEngine } from '@/lib/game/engine';
 import { ExpansionRuntime } from '@/lib/game/expansion';
