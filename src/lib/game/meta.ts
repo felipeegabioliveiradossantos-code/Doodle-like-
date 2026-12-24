@@ -4,6 +4,7 @@ export type MetaProgress = {
   bestWave: number;
   unlocked: string[];
   completedRuns: number;
+  purchases: string[];
 };
 
 export const DEFAULT_META: MetaProgress = {
@@ -12,6 +13,7 @@ export const DEFAULT_META: MetaProgress = {
   bestWave: 0,
   unlocked: [],
   completedRuns: 0,
+  purchases: [],
 };
 
 export const PERMANENT_UNLOCKS = [
@@ -30,10 +32,23 @@ export function parseMeta(raw: string | null): MetaProgress {
       bestWave: Math.max(0, Number(value.bestWave) || 0),
       unlocked: Array.isArray(value.unlocked) ? value.unlocked.filter((id): id is string => typeof id === "string") : [],
       completedRuns: Math.max(0, Number(value.completedRuns) || 0),
+      purchases: Array.isArray(value.purchases) ? value.purchases.filter((id): id is string => typeof id === 'string') : [],
     };
   } catch {
     return { ...DEFAULT_META };
   }
+}
+
+export const PERMANENT_SHOP = [
+  { id: 'reinforced-paper', title: 'Papel reforçado', description: '+15 de vida máxima no início de cada partida.', cost: 20 },
+  { id: 'ink-magnet', title: 'Ímã de tinta', description: 'Atrai cristais de uma distância maior.', cost: 25 },
+  { id: 'quick-sketch', title: 'Traço ligeiro', description: 'Movimento um pouco mais rápido desde o começo.', cost: 30 },
+] as const;
+
+export function purchaseUpgrade(meta: MetaProgress, id: string): MetaProgress {
+  const item = PERMANENT_SHOP.find(entry => entry.id === id);
+  if (!item || meta.purchases.includes(id) || meta.ink < item.cost) return meta;
+  return { ...meta, ink: meta.ink - item.cost, purchases: [...meta.purchases, id] };
 }
 
 export function settleRun(meta: MetaProgress, run: { kills: number; wave: number }): MetaProgress {
