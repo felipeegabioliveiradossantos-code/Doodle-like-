@@ -166,6 +166,51 @@ describe("game engine", () => {
     expect(game.enemies.filter(enemy => enemy.generation === 3)).toHaveLength(0);
   });
 
+  it("survives a 20-page progression stress test with both boss types", () => {
+    const game = new GameEngine(["reinforced-paper", "ink-magnet", "quick-sketch"]);
+    const chooseOfferedCards = () => {
+      let guard = 0;
+      while (game.mode === "cards" && game.offers.length && guard++ < 10) game.choose(game.offers[0]!);
+    };
+    for (let wave = 1; wave <= 20; wave++) {
+      chooseOfferedCards();
+      game.enemies = [];
+      game.pending = 0;
+      game.spawnedBoss = false;
+      game.mode = "playing";
+      const count = 10 + (wave - 1) * 5;
+      for (let i = 0; i < count; i++) {
+        const kind = wave >= 3 && i % 6 === 0 ? "wisp" : wave >= 3 && i % 6 === 3 ? "charger" : wave >= 2 && i % 4 === 0 ? "plant" : i % 4 === 2 ? "fast" : "common";
+        game.spawn(kind);
+        const enemy = game.enemies.pop();
+        if (enemy) game.kill(enemy);
+      }
+      game.update(0.016);
+      chooseOfferedCards();
+      if (game.mode === "playing") game.update(0.016);
+      expect(game.mode).toBe("warning");
+      game.update(2.4);
+      const boss = game.enemies.find(enemy => enemy.kind === "centipede" || enemy.kind === "slime");
+      expect(boss).toBeDefined();
+      if (boss) boss.hp = 0;
+      game.update(0.016);
+      while (game.enemies.length) {
+        const minion = game.enemies.pop();
+        if (minion) game.kill(minion);
+      }
+      for (let settle = 0; settle < 4 && game.mode !== "stage"; settle++) {
+        chooseOfferedCards();
+        if (game.mode === "playing") game.update(0.016);
+      }
+      expect(game.mode).toBe("stage");
+      expect(Number.isFinite(game.hp)).toBe(true);
+      expect(game.hp).toBeLessThanOrEqual(game.maxHp);
+      if (wave < 20) game.nextWave();
+    }
+    expect(game.wave).toBe(20);
+    expect(game.kills).toBeGreaterThan(1000);
+  });
+
   it("only accepts a card that was actually offered", () => {
     const game = new GameEngine();
     game.mode = "cards";
