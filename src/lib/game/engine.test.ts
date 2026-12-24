@@ -198,7 +198,7 @@ describe("game engine", () => {
         const minion = game.enemies.pop();
         if (minion) game.kill(minion);
       }
-      for (let settle = 0; settle < 4 && game.mode !== "stage"; settle++) {
+      for (let settle = 0; settle < 4 && game.snapshot().mode !== "stage"; settle++) {
         chooseOfferedCards();
         if (game.mode === "playing") game.update(0.016);
       }
