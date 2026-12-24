@@ -14,7 +14,7 @@ type AudioEngine = {
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
 
 export function createGameAudio(): AudioEngine {
-  const AudioContextClass = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  const AudioContextClass = typeof window !== 'undefined' ? (window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext) : undefined;
   let context: AudioContext | null = null;
   let musicGain: GainNode | null = null;
   let sfxGain: GainNode | null = null;
