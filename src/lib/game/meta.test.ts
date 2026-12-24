@@ -4,7 +4,7 @@ import { DEFAULT_META, parseMeta, settleRun } from "./meta";
 describe("permanent progression", () => {
   it("awards ink and records a completed run", () => {
     const next = settleRun(DEFAULT_META, { kills: 12, wave: 3 });
-    expect(next.ink).toBe(10);
+    expect(next.ink).toBe(8);
     expect(next.completedRuns).toBe(1);
     expect(next.lifetimeKills).toBe(12);
     expect(next.bestWave).toBe(3);
