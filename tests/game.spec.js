@@ -72,3 +72,37 @@ test('movimento e entrada do chefe após limpar a horda', async ({ page }) => {
   const boss = await page.evaluate(() => window.__DOODLE_TEST__.getStats());
   expect(boss.bosses).toBe(1);
 });
+test('cartas aplicam cura, dano, escudo e evolução de arma', async ({ page }) => {
+  await page.getByRole('button', { name: /COMEÇAR A AVENTURA/ }).click();
+  await page.evaluate(() => window.__DOODLE_TEST__.setHp(40));
+  await page.evaluate(() => window.__DOODLE_TEST__.applyCard('heal'));
+  let stats = await page.evaluate(() => window.__DOODLE_TEST__.getStats());
+  expect(stats.hp).toBe(90);
+  await page.evaluate(() => window.__DOODLE_TEST__.applyCard('damage'));
+  await page.evaluate(() => window.__DOODLE_TEST__.applyCard('shield'));
+  await page.evaluate(() => window.__DOODLE_TEST__.applyCard('weapon'));
+  await page.evaluate(() => window.__DOODLE_TEST__.applyCard('weapon'));
+  await page.evaluate(() => window.__DOODLE_TEST__.applyCard('blades'));
+  await page.evaluate(() => window.__DOODLE_TEST__.applyCard('trap'));
+  stats = await page.evaluate(() => window.__DOODLE_TEST__.getStats());
+  expect(stats.damage).toBe(55);
+  expect(stats.shield).toBeCloseTo(0.05);
+  expect(stats.weapon).toBe(2);
+  expect(stats.bladeLevel).toBe(1);
+  expect(stats.trapLevel).toBe(1);
+});
+test('slime gigante gera minis e cada mini gera três slimes pequenos', async ({ page }) => {
+  await page.getByRole('button', { name: /COMEÇAR A AVENTURA/ }).click();
+  await page.evaluate(() => window.__DOODLE_TEST__.debugSlimeSplit());
+  const stats = await page.evaluate(() => window.__DOODLE_TEST__.getStats());
+  expect(stats.minis).toBe(2);
+  expect(stats.tinies).toBe(3);
+});
+test('espada ataca automaticamente o inimigo mais próximo', async ({ page }) => {
+  await page.getByRole('button', { name: /COMEÇAR A AVENTURA/ }).click();
+  const before = await page.evaluate(() => window.__DOODLE_TEST__.getStats());
+  await page.evaluate(() => window.__DOODLE_TEST__.debugSpawnWeakEnemy());
+  await page.waitForTimeout(180);
+  const after = await page.evaluate(() => window.__DOODLE_TEST__.getStats());
+  expect(after.kills).toBeGreaterThan(before.kills);
+});
