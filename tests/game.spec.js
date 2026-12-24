@@ -44,3 +44,15 @@ test('canvas desenha o campo e HUD inicia com 100 de vida', async ({ page }) => 
   const state = await page.evaluate(() => window.__DOODLE_TEST__.getState());
   expect(state).toBe('playing');
 });
+test('cartas de melhoria e tela de fim de jogo funcionam', async ({ page }) => {
+  await page.getByRole('button', { name: /COMEÇAR A AVENTURA/ }).click();
+  await page.evaluate(() => window.__DOODLE_TEST__.openCards());
+  await expect(page.getByText('Escolha uma carta!')).toBeVisible();
+  await expect(page.locator('.cardChoice')).toHaveCount(3);
+  await page.locator('.cardChoice').first().click();
+  await expect(page.locator('#overlay')).toHaveClass(/hidden/);
+  await page.evaluate(() => window.__DOODLE_TEST__.endGame(false));
+  await expect(page.getByText('FIM DE JOGO')).toBeVisible();
+  await page.getByRole('button', { name: /JOGAR NOVAMENTE/ }).click();
+  await expect(page.locator('#overlay')).toHaveClass(/hidden/);
+});
