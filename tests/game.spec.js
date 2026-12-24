@@ -15,6 +15,10 @@ test('menu, guia e configurações funcionam', async ({ page }) => {
   await page.getByRole('button', { name: 'VOLTAR' }).click();
   await page.getByRole('button', { name: /Configurações/ }).click();
   await expect(page.getByText('Efeitos sonoros')).toBeVisible();
+  await page.locator('#soundToggle').uncheck();
+  await expect(page.locator('#soundToggle')).not.toBeChecked();
+  await page.locator('#shakeToggle').uncheck();
+  await expect(page.locator('#shakeToggle')).not.toBeChecked();
   await page.getByRole('button', { name: 'SALVAR E VOLTAR' }).click();
 });
 test('começa, pausa e retoma a partida', async ({ page }) => {
@@ -34,6 +38,16 @@ test('interface se adapta ao celular e controle touch existe', async ({ page }) 
   const size = await page.locator('#paper').evaluate(el => ({w:el.clientWidth,h:el.clientHeight}));
   expect(size.w).toBeGreaterThan(300);
   expect(size.h).toBeGreaterThan(600);
+  const before = await page.evaluate(() => window.__DOODLE_TEST__.getStats());
+  const box = await page.locator('#stickBase').boundingBox();
+  const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+  await page.mouse.move(cx, cy);
+  await page.mouse.down();
+  await page.mouse.move(cx + 28, cy, { steps: 4 });
+  await page.waitForTimeout(250);
+  await page.mouse.up();
+  const after = await page.evaluate(() => window.__DOODLE_TEST__.getStats());
+  expect(after.x).toBeGreaterThan(before.x);
 });
 test('canvas desenha o campo e HUD inicia com 100 de vida', async ({ page }) => {
   await page.getByRole('button', { name: /COMEÇAR A AVENTURA/ }).click();
