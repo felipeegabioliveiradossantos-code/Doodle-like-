@@ -80,6 +80,14 @@ describe("game engine", () => {
     expect(game.xp).toBe(8);
   });
 
+  it("applies permanent shop upgrades at the start of a run", () => {
+    const game = new GameEngine(["reinforced-paper", "ink-magnet", "quick-sketch"]);
+    expect(game.maxHp).toBe(115);
+    expect(game.hp).toBe(115);
+    expect(game.gemMagnetRange).toBe(125);
+    expect(game.moveSpeed).toBe(178);
+  });
+
   it("only accepts a card that was actually offered", () => {
     const game = new GameEngine();
     game.mode = "cards";
