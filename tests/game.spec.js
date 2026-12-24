@@ -56,3 +56,19 @@ test('cartas de melhoria e tela de fim de jogo funcionam', async ({ page }) => {
   await page.getByRole('button', { name: /JOGAR NOVAMENTE/ }).click();
   await expect(page.locator('#overlay')).toHaveClass(/hidden/);
 });
+test('movimento e entrada do chefe após limpar a horda', async ({ page }) => {
+  await page.getByRole('button', { name: /COMEÇAR A AVENTURA/ }).click();
+  await page.waitForTimeout(250);
+  const before = await page.evaluate(() => window.__DOODLE_TEST__.getStats());
+  expect(before.enemies).toBeGreaterThan(0);
+  expect(before.bosses).toBe(0);
+  await page.keyboard.down('ArrowRight');
+  await page.waitForTimeout(250);
+  await page.keyboard.up('ArrowRight');
+  const moved = await page.evaluate(() => window.__DOODLE_TEST__.getStats());
+  expect(moved.x).toBeGreaterThan(before.x);
+  await page.evaluate(() => window.__DOODLE_TEST__.clearHorde());
+  await page.waitForTimeout(100);
+  const boss = await page.evaluate(() => window.__DOODLE_TEST__.getStats());
+  expect(boss.bosses).toBe(1);
+});
