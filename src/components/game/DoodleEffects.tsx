@@ -82,7 +82,7 @@ export function DoodleEffects({ kills, wave, hp, active }: Props) {
         void main() {
           vec2 p = gl_PointCoord - vec2(0.5);
           float d = length(p);
-          float soft = smoothstep(0.5, 0.12, d);
+          float soft = (1.0 - smoothstep(0.12, 0.5, d));
           if (soft < 0.02) discard;
           gl_FragColor = vec4(vColor, vAlpha * soft);
         }
