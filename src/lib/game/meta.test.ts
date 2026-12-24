@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_META, parseMeta, settleRun } from "./meta";
+import { DEFAULT_META, parseMeta, purchaseUpgrade, settleRun } from "./meta";
 
 describe("permanent progression", () => {
   it("awards ink and records a completed run", () => {
@@ -17,8 +17,21 @@ describe("permanent progression", () => {
     expect(second.unlocked).toEqual(first.unlocked);
   });
 
+  it("purchases permanent upgrades with ink and keeps them after a run", () => {
+    const funded = { ...DEFAULT_META, ink: 30 };
+    const bought = purchaseUpgrade(funded, "reinforced-paper");
+    expect(bought.ink).toBe(10);
+    expect(bought.purchases).toEqual(["reinforced-paper"]);
+    expect(purchaseUpgrade(bought, "reinforced-paper")).toEqual(bought);
+    expect(settleRun(bought, { kills: 0, wave: 1 }).purchases).toEqual(["reinforced-paper"]);
+  });
+
+  it("does not allow purchases without enough ink", () => {
+    expect(purchaseUpgrade(DEFAULT_META, "ink-magnet")).toEqual(DEFAULT_META);
+  });
+
   it("recovers safely from invalid or incomplete local save data", () => {
     expect(parseMeta("{bad")).toEqual(DEFAULT_META);
-    expect(parseMeta('{"ink":5}')).toMatchObject({ ink: 5, lifetimeKills: 0, unlocked: [] });
+    expect(parseMeta('{"ink":5,"purchases":["ink-magnet"]}')).toMatchObject({ ink: 5, lifetimeKills: 0, unlocked: [], purchases: ["ink-magnet"] });
   });
 });
