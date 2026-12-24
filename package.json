@@ -1,0 +1,8 @@
+{
+  "name": "doodle-like",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Doodle-Like — sobrevivência rabiscada no caderno",
+  "scripts": { "test": "playwright test" },
+  "devDependencies": { "@playwright/test": "^1.51.0" }
+}
