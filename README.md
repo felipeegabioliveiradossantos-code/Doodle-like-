@@ -1,19 +1,31 @@
 # Doodle-Like
 
-Jogo 2D de sobrevivência em um caderno, feito para navegador e telas de celular.
+Um roguelike 2D de sobrevivência com visual de caderno rabiscado, controles para celular e teclado.
 
-## Jogar localmente
-Abra \`index.html\` em um navegador moderno. Não precisa instalar dependências para jogar.
+## Rodar localmente
 
-## Controles
-- Computador: WASD ou setas.
-- Celular: controle virtual no canto inferior esquerdo.
-- O personagem ataca automaticamente o inimigo mais próximo.
-- Pegue cristais para ganhar experiência e escolher cartas.
-- O chefe só aparece quando a horda atual é eliminada.
+```bash
+npm install
+npm run dev
+```
 
-## Testes automatizados
-\`npm install\` e depois \`npm test\`. O GitHub Actions executa testes Chromium no push para a branch main.
+## Testes e build
 
-## Estado
-Protótipo jogável v2 em evolução. Os testes automatizados verificam menus, controles, HUD e fluxo de pausa em desktop e celular.
+```bash
+npm test
+npm run build
+npm run preview
+```
+
+## Publicação de teste
+
+O workflow em `.github/workflows/deploy.yml` executa os testes, cria a versão de produção e publica no GitHub Pages a cada atualização da branch `main`.
+
+No GitHub, abra **Settings → Pages** e selecione **GitHub Actions** como fonte de publicação, caso ainda não esteja selecionada.
+
+Endereço esperado depois da primeira publicação:
+https://felipeegabioliveiradossantos-code.github.io/Doodle-like-/
+
+## Código
+
+A versão importada do jogo está em `src/components/game` e `src/lib/game`. A versão standalone anterior foi preservada em `legacy-original/`.
