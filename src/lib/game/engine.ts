@@ -11,8 +11,8 @@ export class GameEngine {
  width=900; height=660; x=450; y=330; hp=100; maxHp=100; xp=0; need=12; level=1; wave=1; kills=0; time=0; mode:Mode='playing';
  levels=freshLevels(); offers:CardId[]=[]; enemies:Enemy[]=[]; gems:Dot[]=[]; particles:Particle[]=[]; projectiles:Projectile[]=[]; traps:Trap[]=[];
  pending=0; total=0; spawnedBoss=false; timer=0; spawnTimer=0; attackTimer=0; slash=0; facing=0; invincible=0; trapTimer=2; walk=0; nextId=1;
- input={x:0,y:0}; objectiveType:'collect'|'defeat'|'survive'='collect';objectiveProgress=0;objectiveTarget=3;objectiveDone=false;onSound:(name:string)=>void=()=>{};
- constructor(){this.beginWave();}
+ moveSpeed=160;gemMagnetRange=90;gemMagnetSpeed=220;input={x:0,y:0}; objectiveType:'collect'|'defeat'|'survive'='collect';objectiveProgress=0;objectiveTarget=3;objectiveDone=false;onSound:(name:string)=>void=()=>{};
+ constructor(purchases:string[]=[]){if(purchases.includes('reinforced-paper')){this.maxHp+=15;this.hp=this.maxHp;}if(purchases.includes('ink-magnet'))this.gemMagnetRange=125;if(purchases.includes('quick-sketch'))this.moveSpeed=178;this.beginWave();}
  beginWave(){this.pending=10+(this.wave-1)*5;this.total=this.pending;this.spawnTimer=.3;this.spawnedBoss=false;this.mode='playing';this.projectiles=[];this.timer=0;this.objectiveType=(['collect','defeat','survive'][(this.wave-1)%3]??'collect') as 'collect'|'defeat'|'survive';this.objectiveProgress=0;this.objectiveTarget=this.objectiveType==='collect'?3:this.objectiveType==='defeat'?8:35;this.objectiveDone=false;}
  spawn(kind:Kind,x?:number,y?:number,generation=0){
   const angle=Math.random()*Math.PI*2;
@@ -35,7 +35,7 @@ export class GameEngine {
   if(this.mode==='warning'){this.timer+=dt;if(this.timer>=2.4){this.spawn(this.wave%2===1?'centipede':'slime');this.spawnedBoss=true;this.mode='playing';}return;}
   if(this.mode!=='playing')return;
   this.time+=dt;if(this.objectiveType==='survive'&&!this.objectiveDone)this.objectiveProgress=Math.min(this.objectiveTarget,this.objectiveProgress+dt);this.invincible=Math.max(0,this.invincible-dt);this.attackTimer-=dt;this.slash=Math.max(0,this.slash-dt);this.walk+=dt*(Math.hypot(this.input.x,this.input.y)>.1?13:2);
-  const len=Math.hypot(this.input.x,this.input.y);if(len>.08){this.x=Math.max(24,Math.min(this.width-24,this.x+this.input.x/Math.max(1,len)*160*dt));this.y=Math.max(35,Math.min(this.height-25,this.y+this.input.y/Math.max(1,len)*160*dt));this.facing=Math.atan2(this.input.y,this.input.x);}
+  const len=Math.hypot(this.input.x,this.input.y);if(len>.08){this.x=Math.max(24,Math.min(this.width-24,this.x+this.input.x/Math.max(1,len)*this.moveSpeed*dt));this.y=Math.max(35,Math.min(this.height-25,this.y+this.input.y/Math.max(1,len)*160*dt));this.facing=Math.atan2(this.input.y,this.input.x);}
   this.spawnTimer-=dt;if(this.pending>0 && this.spawnTimer<=0){const index=this.total-this.pending;this.spawn(this.wave>=3&&index%6===0?'wisp':this.wave>=3&&index%6===3?'charger':this.wave>=2&&index%4===0?'plant':index%4===2?'fast':'common');this.pending--;this.spawnTimer=this.wave===1?1: .7;}
   const nearest=this.enemies.reduce<Enemy|undefined>((best,e)=>Math.hypot(e.x-this.x,e.y-this.y)<Math.hypot((best?.x??Infinity)-this.x,(best?.y??Infinity)-this.y)?e:best,undefined);
   if(nearest && Math.hypot(nearest.x-this.x,nearest.y-this.y)<nearest.r+66 && this.attackTimer<=0){this.facing=Math.atan2(nearest.y-this.y,nearest.x-this.x);this.slash=.23;this.attackTimer=this.levels.weapon===2?.24:.44;this.onSound('sword');for(const e of this.enemies){const a=Math.atan2(e.y-this.y,e.x-this.x);const diff=Math.atan2(Math.sin(a-this.facing),Math.cos(a-this.facing));if(Math.abs(diff)<1.3&&Math.hypot(e.x-this.x,e.y-this.y)<e.r+70){this.hitEnemy(e,damageValue(this.levels));const d=Math.hypot(e.x-this.x,e.y-this.y)||1;e.x+=(e.x-this.x)/d*9;e.y+=(e.y-this.y)/d*9;}}}
@@ -55,7 +55,7 @@ export class GameEngine {
   }
   const defeated=this.enemies.filter(e=>e.hp<=0);this.enemies=this.enemies.filter(e=>e.hp>0);for(const e of defeated)this.kill(e);
   for(const p of this.projectiles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(Math.hypot(p.x-this.x,p.y-this.y)<18){this.hurt(12);p.life=0;}}this.projectiles=this.projectiles.filter(p=>p.life>0);
-  for(const g of this.gems){const d=Math.hypot(g.x-this.x,g.y-this.y);if(d<90&&d>15){g.x+=(this.x-g.x)/d*220*dt;g.y+=(this.y-g.y)/d*220*dt;}if(d<19){this.xp+=g.value;if(this.objectiveType==='collect'&&!this.objectiveDone)this.objectiveProgress=Math.min(this.objectiveTarget,this.objectiveProgress+1);g.value=0;this.burst(this.x,this.y,'#39899a','+XP');this.onSound('gem');}}this.gems=this.gems.filter(g=>g.value>0);
+  for(const g of this.gems){const d=Math.hypot(g.x-this.x,g.y-this.y);if(d<this.gemMagnetRange&&d>15){g.x+=(this.x-g.x)/d*this.gemMagnetSpeed*dt;g.y+=(this.y-g.y)/d*this.gemMagnetSpeed*dt;}if(d<19){this.xp+=g.value;if(this.objectiveType==='collect'&&!this.objectiveDone)this.objectiveProgress=Math.min(this.objectiveTarget,this.objectiveProgress+1);g.value=0;this.burst(this.x,this.y,'#39899a','+XP');this.onSound('gem');}}this.gems=this.gems.filter(g=>g.value>0);
   for(const p of this.particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;}this.particles=this.particles.filter(p=>p.life>0);for(const t of this.traps)t.life-=dt;this.traps=this.traps.filter(t=>t.life>0);
   if(!this.objectiveDone&&this.objectiveProgress>=this.objectiveTarget){this.objectiveDone=true;this.hp=Math.min(this.maxHp,this.hp+12);this.xp+=8;this.burst(this.x,this.y,'#b28b3d','OBJETIVO!');this.onSound('card');}
   this.checkLevel();
