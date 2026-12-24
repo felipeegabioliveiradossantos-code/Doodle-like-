@@ -15,6 +15,10 @@ npm run dev
 npm test
 npm run build
 npm run preview
+
+# Testes de interface no Chromium (desktop e celular)
+npx playwright install chromium
+npm run test:e2e
 ```
 
 ## Publicação de teste

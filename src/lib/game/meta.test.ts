@@ -33,5 +33,7 @@ describe("permanent progression", () => {
   it("recovers safely from invalid or incomplete local save data", () => {
     expect(parseMeta("{bad")).toEqual(DEFAULT_META);
     expect(parseMeta('{"ink":5,"purchases":["ink-magnet"]}')).toMatchObject({ ink: 5, lifetimeKills: 0, unlocked: [], purchases: ["ink-magnet"] });
+    expect(parseMeta('{"ink":"Infinity","lifetimeKills":-4,"bestWave":"NaN","completedRuns":3.8,"unlocked":["bad","golden-margin","golden-margin"],"purchases":["bad","ink-magnet","ink-magnet"]}')).toMatchObject({ ink: 0, lifetimeKills: 0, bestWave: 0, completedRuns: 3, unlocked: ["golden-margin"], purchases: ["ink-magnet"] });
+    expect(settleRun(DEFAULT_META, { kills: Number.NaN, wave: Number.POSITIVE_INFINITY }).ink).toBe(2);
   });
 });

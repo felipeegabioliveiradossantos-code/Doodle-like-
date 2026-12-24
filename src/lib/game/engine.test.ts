@@ -88,6 +88,84 @@ describe("game engine", () => {
     expect(game.moveSpeed).toBe(178);
   });
 
+  it("applies the permanent movement bonus vertically as well as horizontally", () => {
+    const game = new GameEngine(["quick-sketch"]);
+    const startY = game.y;
+    game.input.y = 1;
+    game.update(0.25);
+    expect(game.y).toBe(startY + 178 * 0.25);
+  });
+
+  it("keeps the reinforced maximum health cap when clearing a page", () => {
+    const game = new GameEngine(["reinforced-paper"]);
+    game.hp = 90;
+    game.mode = "playing";
+    game.pending = 0;
+    game.spawnedBoss = true;
+    game.update(0.016);
+    expect(game.mode).toBe("stage");
+    expect(game.hp).toBe(110);
+    expect(game.maxHp).toBe(115);
+  });
+
+  it("does not advance a survival mission while paused", () => {
+    const game = new GameEngine();
+    game.objectiveType = "survive";
+    game.mode = "paused";
+    game.update(10);
+    expect(game.objectiveProgress).toBe(0);
+  });
+
+  it("spawns the correct boss after the normal enemies are cleared", () => {
+    const oddPage = new GameEngine();
+    oddPage.pending = 0;
+    oddPage.update(0.016);
+    expect(oddPage.mode).toBe("warning");
+    oddPage.update(2.4);
+    expect(oddPage.enemies.some(enemy => enemy.kind === "centipede")).toBe(true);
+
+    const evenPage = new GameEngine();
+    evenPage.wave = 2;
+    evenPage.beginWave();
+    evenPage.pending = 0;
+    evenPage.update(0.016);
+    evenPage.update(2.4);
+    expect(evenPage.enemies.some(enemy => enemy.kind === "slime")).toBe(true);
+  });
+
+  it("spawns both advanced enemy types on the third page", () => {
+    const game = new GameEngine();
+    game.wave = 3;
+    game.beginWave();
+    game.spawnTimer = 0;
+    game.update(0.01);
+    game.pending = 17;
+    game.spawnTimer = 0;
+    game.update(0.01);
+    expect(game.enemies.map(enemy => enemy.kind)).toContain("wisp");
+    expect(game.enemies.map(enemy => enemy.kind)).toContain("charger");
+  });
+
+  it("splits a slime twice, then stops splitting", () => {
+    const game = new GameEngine();
+    game.spawn("slime", 100, 100, 0);
+    const first = game.enemies[0];
+    if (!first) throw new Error("slime was not spawned");
+    game.kill(first);
+    game.enemies = game.enemies.filter(enemy => enemy !== first);
+    expect(game.enemies.filter(enemy => enemy.kind === "slime" && enemy.generation === 1)).toHaveLength(3);
+    const child = game.enemies.find(enemy => enemy.generation === 1);
+    if (!child) throw new Error("first slime child was not spawned");
+    game.kill(child);
+    game.enemies = game.enemies.filter(enemy => enemy !== child);
+    expect(game.enemies.filter(enemy => enemy.kind === "slime" && enemy.generation === 2)).toHaveLength(3);
+    const grandchild = game.enemies.find(enemy => enemy.generation === 2);
+    if (!grandchild) throw new Error("second slime generation was not spawned");
+    game.kill(grandchild);
+    game.enemies = game.enemies.filter(enemy => enemy !== grandchild);
+    expect(game.enemies.filter(enemy => enemy.generation === 3)).toHaveLength(0);
+  });
+
   it("only accepts a card that was actually offered", () => {
     const game = new GameEngine();
     game.mode = "cards";

@@ -22,17 +22,19 @@ export const PERMANENT_UNLOCKS = [
   { id: "ink-master", title: "Mestre da tinta", description: "Selo especial ao alcançar a etapa 5.", wave: 5 },
 ] as const;
 
+const safeCount = (value: unknown) => { const number = Number(value); return Number.isFinite(number) ? Math.max(0, Math.floor(number)) : 0; };
+
 export function parseMeta(raw: string | null): MetaProgress {
   if (!raw) return { ...DEFAULT_META };
   try {
     const value = JSON.parse(raw) as Partial<MetaProgress>;
     return {
-      ink: Math.max(0, Number(value.ink) || 0),
-      lifetimeKills: Math.max(0, Number(value.lifetimeKills) || 0),
-      bestWave: Math.max(0, Number(value.bestWave) || 0),
-      unlocked: Array.isArray(value.unlocked) ? value.unlocked.filter((id): id is string => typeof id === "string") : [],
-      completedRuns: Math.max(0, Number(value.completedRuns) || 0),
-      purchases: Array.isArray(value.purchases) ? value.purchases.filter((id): id is string => typeof id === 'string') : [],
+      ink: safeCount(value.ink),
+      lifetimeKills: safeCount(value.lifetimeKills),
+      bestWave: safeCount(value.bestWave),
+      unlocked: Array.isArray(value.unlocked) ? [...new Set(value.unlocked.filter((id): id is string => typeof id === "string" && PERMANENT_UNLOCKS.some(item => item.id === id)))] : [],
+      completedRuns: safeCount(value.completedRuns),
+      purchases: Array.isArray(value.purchases) ? [...new Set(value.purchases.filter((id): id is string => typeof id === 'string' && PERMANENT_SHOP.some(item => item.id === id)))] : [],
     };
   } catch {
     return { ...DEFAULT_META };
@@ -52,14 +54,16 @@ export function purchaseUpgrade(meta: MetaProgress, id: string): MetaProgress {
 }
 
 export function settleRun(meta: MetaProgress, run: { kills: number; wave: number }): MetaProgress {
-  const lifetimeKills = meta.lifetimeKills + Math.max(0, Math.floor(run.kills));
-  const bestWave = Math.max(meta.bestWave, Math.max(1, Math.floor(run.wave)));
+  const runKills = Number.isFinite(run.kills) ? Math.max(0, Math.floor(run.kills)) : 0;
+  const runWave = Number.isFinite(run.wave) ? Math.max(1, Math.floor(run.wave)) : 1;
+  const lifetimeKills = meta.lifetimeKills + runKills;
+  const bestWave = Math.max(meta.bestWave, runWave);
   const newlyUnlocked = PERMANENT_UNLOCKS
     .filter(item => !meta.unlocked.includes(item.id))
     .filter(item => ("kills" in item ? lifetimeKills >= item.kills : bestWave >= item.wave))
     .map(item => item.id);
   return {
-    ink: meta.ink + Math.max(1, Math.floor(run.kills / 5) + Math.max(1, Math.floor(run.wave)) * 2),
+    ink: meta.ink + Math.max(1, Math.floor(runKills / 5) + runWave * 2),
     lifetimeKills,
     bestWave,
     unlocked: [...meta.unlocked, ...newlyUnlocked],

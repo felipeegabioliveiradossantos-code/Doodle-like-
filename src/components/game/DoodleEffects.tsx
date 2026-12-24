@@ -40,7 +40,7 @@ export function DoodleEffects({ kills, wave, hp, active }: Props) {
     for (let i = 0; i < 110; i++) {
       const p: Particle = {
         x: Math.random(), y: Math.random(), vx: 0, vy: 0,
-        life: 1, maxLife: 1, size: 2 + Math.random() * 2,
+        life: Number.POSITIVE_INFINITY, maxLife: 1, size: 2 + Math.random() * 2,
         color: new THREE.Color(palette[i % palette.length]), alpha: .12 + Math.random() * .15,
       };
       particles.push(p);
@@ -92,7 +92,7 @@ export function DoodleEffects({ kills, wave, hp, active }: Props) {
     const points = new THREE.Points(geometry, material);
     scene.add(points);
 
-    let width = 1, height = 1, frame = 0, last = 0;
+    let width = 1, height = 1, frame = 0, last = 0, normalized = false;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
@@ -104,8 +104,9 @@ export function DoodleEffects({ kills, wave, hp, active }: Props) {
       camera.left = 0; camera.right = width; camera.top = 0; camera.bottom = height;
       camera.updateProjectionMatrix();
       material.uniforms.uPixelRatio.value = ratio;
-      for (const p of particles) {
-        if (p.x <= 1 && p.y <= 1) { p.x *= width; p.y *= height; }
+      if (!normalized) {
+        for (const p of particles) { p.x *= width; p.y *= height; }
+        normalized = true;
       }
     };
     resize();

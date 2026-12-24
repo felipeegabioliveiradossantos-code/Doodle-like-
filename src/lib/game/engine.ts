@@ -35,7 +35,7 @@ export class GameEngine {
   if(this.mode==='warning'){this.timer+=dt;if(this.timer>=2.4){this.spawn(this.wave%2===1?'centipede':'slime');this.spawnedBoss=true;this.mode='playing';}return;}
   if(this.mode!=='playing')return;
   this.time+=dt;if(this.objectiveType==='survive'&&!this.objectiveDone)this.objectiveProgress=Math.min(this.objectiveTarget,this.objectiveProgress+dt);this.invincible=Math.max(0,this.invincible-dt);this.attackTimer-=dt;this.slash=Math.max(0,this.slash-dt);this.walk+=dt*(Math.hypot(this.input.x,this.input.y)>.1?13:2);
-  const len=Math.hypot(this.input.x,this.input.y);if(len>.08){this.x=Math.max(24,Math.min(this.width-24,this.x+this.input.x/Math.max(1,len)*this.moveSpeed*dt));this.y=Math.max(35,Math.min(this.height-25,this.y+this.input.y/Math.max(1,len)*160*dt));this.facing=Math.atan2(this.input.y,this.input.x);}
+  const len=Math.hypot(this.input.x,this.input.y);if(len>.08){this.x=Math.max(24,Math.min(this.width-24,this.x+this.input.x/Math.max(1,len)*this.moveSpeed*dt));this.y=Math.max(35,Math.min(this.height-25,this.y+this.input.y/Math.max(1,len)*this.moveSpeed*dt));this.facing=Math.atan2(this.input.y,this.input.x);}
   this.spawnTimer-=dt;if(this.pending>0 && this.spawnTimer<=0){const index=this.total-this.pending;this.spawn(this.wave>=3&&index%6===0?'wisp':this.wave>=3&&index%6===3?'charger':this.wave>=2&&index%4===0?'plant':index%4===2?'fast':'common');this.pending--;this.spawnTimer=this.wave===1?1: .7;}
   const nearest=this.enemies.reduce<Enemy|undefined>((best,e)=>Math.hypot(e.x-this.x,e.y-this.y)<Math.hypot((best?.x??Infinity)-this.x,(best?.y??Infinity)-this.y)?e:best,undefined);
   if(nearest && Math.hypot(nearest.x-this.x,nearest.y-this.y)<nearest.r+66 && this.attackTimer<=0){this.facing=Math.atan2(nearest.y-this.y,nearest.x-this.x);this.slash=.23;this.attackTimer=this.levels.weapon===2?.24:.44;this.onSound('sword');for(const e of this.enemies){const a=Math.atan2(e.y-this.y,e.x-this.x);const diff=Math.atan2(Math.sin(a-this.facing),Math.cos(a-this.facing));if(Math.abs(diff)<1.3&&Math.hypot(e.x-this.x,e.y-this.y)<e.r+70){this.hitEnemy(e,damageValue(this.levels));const d=Math.hypot(e.x-this.x,e.y-this.y)||1;e.x+=(e.x-this.x)/d*9;e.y+=(e.y-this.y)/d*9;}}}
@@ -59,7 +59,7 @@ export class GameEngine {
   for(const p of this.particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;}this.particles=this.particles.filter(p=>p.life>0);for(const t of this.traps)t.life-=dt;this.traps=this.traps.filter(t=>t.life>0);
   if(!this.objectiveDone&&this.objectiveProgress>=this.objectiveTarget){this.objectiveDone=true;this.hp=Math.min(this.maxHp,this.hp+12);this.xp+=8;this.burst(this.x,this.y,'#b28b3d','OBJETIVO!');this.onSound('card');}
   this.checkLevel();
-  if(this.mode==='playing'&&canSpawnBoss(this.enemies.length,this.pending)){if(!this.spawnedBoss){this.mode='warning';this.timer=0;this.onSound('boss');}else{this.mode='stage';this.projectiles=[];this.hp=Math.min(100,this.hp+20);this.onSound('card');}}
+  if(this.mode==='playing'&&canSpawnBoss(this.enemies.length,this.pending)){if(!this.spawnedBoss){this.mode='warning';this.timer=0;this.onSound('boss');}else{this.mode='stage';this.projectiles=[];this.hp=Math.min(this.maxHp,this.hp+20);this.onSound('card');}}
  }
  nextWave(){if(this.mode!=='stage')return;this.wave++;this.beginWave();this.checkLevel();}
 }
